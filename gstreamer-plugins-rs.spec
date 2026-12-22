@@ -4,7 +4,7 @@
 
 Name:           gstreamer-plugins-rs
 Version:        1.28.10
-Release:        1
+Release:        2
 Summary:        GStreamer Streaming-Media Framework Plug-Ins
 License:        LGPL-2.1-or-later
 Group:          Productivity/Multimedia/Other
@@ -54,22 +54,20 @@ plug-ins.
 
 This package provides various plugins written in Rust.
 
-#package devel
-#Summary:        GStreamer Streaming-Media Framework Plug-Ins development files
-#Group:          Development/Libraries/Other
-#Requires:       %{name} = %{version}
-##Requires:       csound-devel
+%package devel
+Summary:        GStreamer Streaming-Media Framework Plug-Ins development files
+Group:          Development/Libraries/Other
+Requires:       %{name} = %{version}
+#Requires:       csound-devel
 
-#description devel
-#GStreamer is a streaming media framework based on graphs of filters
-#that operate on media data. Applications using this library can do
-#anything media-related, from real-time sound processing to playing
-#videos. Its plug-in-based architecture means that new data types or
-#processing capabilities can be added simply by installing new
-#plug-ins.
+%description devel
+GStreamer is a streaming media framework based on graphs of filters
+that operate on media data. Applications using this library can do
+anything media-related, from real-time sound processing to playing
+videos. Its plug-in-based architecture means that new data types or
+processing capabilities can be added simply by installing new plug-ins.
 
-#This package contains the pkgconfig development files for the rust
-#plugins.
+This package contains the pkgconfig development files for the rust plugins.
 
 %prep
 %autosetup -n gst-plugins-rs-gstreamer-%{version} -a2 -p1
@@ -159,6 +157,12 @@ LC_ALL=en_US.UTF-8 meson compile -C build -j"$jobs" --verbose
 %install
 export RUSTFLAGS="%{build_rustflags}"
 %meson_install
+
+# Install pkg-config development files
+install -d %{buildroot}%{_libdir}/pkgconfig
+install -m 644 build/plugins/*.pc \
+    %{buildroot}%{_libdir}/pkgconfig/
+
 mkdir -p %{buildroot}%{_datadir}/appdata
 cp %{SOURCE4} %{buildroot}%{_datadir}/appdata/
 
@@ -231,5 +235,5 @@ cp %{SOURCE4} %{buildroot}%{_datadir}/appdata/
 %{_datadir}/appdata/gstreamer-plugins-rs.appdata.xml
 %{_bindir}/gst-webrtc-signalling-server
 
-#files devel
-#{_libdir}/pkgconfig/*.pc
+%files devel
+%{_libdir}/pkgconfig/*.pc
